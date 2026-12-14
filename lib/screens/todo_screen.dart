@@ -1,12 +1,12 @@
 import 'package:adaptive_theme/adaptive_theme.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/widgets.dart';
+import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mock_project/consts/colors/app_colors.dart';
 import 'package:mock_project/mock/mock_data.dart';
 import 'package:mock_project/widgets/vazifa_widget.dart';
 import 'package:toastification/toastification.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 class TodoScreen extends StatefulWidget {
   const new({super.key});
@@ -18,6 +18,8 @@ class TodoScreen extends StatefulWidget {
 class _TodoScreenState extends State<TodoScreen>
     with SingleTickerProviderStateMixin {
   late TabController tabController;
+  final TextEditingController taskNameController = TextEditingController();
+  final TextEditingController mazmuniController = TextEditingController();
 
   int hozirgiIndex = 0;
 
@@ -27,16 +29,153 @@ class _TodoScreenState extends State<TodoScreen>
     tabController = TabController(length: 2, vsync: this);
   }
 
-  
-
   void tugatish(int index) {
     vazifalar[index].tugadi = true;
     setState(() {});
   }
 
+  void clearDones() {
+    vazifalar.removeWhere((vazifa) => vazifa.tugadi == true);
+    setState(() {});
+  }
+
+  void qoshish(String nomi, String mazmuni) {
+    vazifalar.add(Vazifa(nomi: nomi, haqida: mazmuni));
+    taskNameController.clear();
+    mazmuniController.clear();
+    setState(() {});
+  }
+
+  bool tugatganlarBoshmi() {
+    List tugaganlar = vazifalar.map((vazifa) => vazifa.tugadi == true).toList();
+    return tugaganlar.isEmpty;
+  }
+
+  @override
+  void dispose() {
+    taskNameController.dispose();
+    mazmuniController.dispose();
+    tabController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          IconButton.filled(
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  surfaceTintColor: Colors.orange,
+                  shape: RoundedRectangleBorder(
+                    side: BorderSide(color: Colors.black),
+                    borderRadius: BorderRadiusGeometry.circular(10),
+                  ),
+                  title: Text(
+                    'New task',
+                    style: GoogleFonts.montserrat(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  content: SizedBox(
+                    width: 400,
+                    child: Column(
+                      spacing: 20,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextField(
+                          controller: taskNameController,
+                          decoration: InputDecoration(
+                            prefixIcon: Icon(Icons.task),
+                            hintText: 'working...',
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 15,
+                              vertical: -10,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                          ),
+                        ),
+                        TextField(
+                          controller: mazmuniController,
+                          decoration: InputDecoration(
+                            prefixIcon: Icon(Icons.task),
+                            hintText: 'jobs to do...',
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 15,
+                              vertical: -10,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  actions: [
+                    FilledButton(
+                      onPressed: () {
+                        qoshish(
+                          taskNameController.text,
+                          mazmuniController.text,
+                        );
+
+                        Navigator.pop(context);
+                        tabController.animateTo(0);
+                        tabController.animateTo(1);
+                        setState(() {});
+                      },
+                      style: FilledButton.styleFrom(fixedSize: Size(200, 30)),
+                      child: Text(
+                        'Save',
+                        style: GoogleFonts.montserrat(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+            icon: Icon(Icons.add),
+          ),
+          FilledButton(
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (context) => CupertinoAlertDialog(
+                  title: Text('Confirm to remove all done todos'),
+                  content: Text('👨🏻‍💻'),
+                  actions: [
+                    CupertinoActionSheetAction(
+                      onPressed: () {
+                        clearDones();
+                        Navigator.pop(context);
+                      },
+                      child: Text('Yes'),
+                    ),
+                    CupertinoActionSheetAction(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: Text('No'),
+                    ),
+                  ],
+                ),
+              );
+            },
+            child: Text('Clear all done todos'),
+          ),
+        ],
+      ),
       appBar: AppBar(
         scrolledUnderElevation: 0,
         actions: [
@@ -155,6 +294,7 @@ class _TodoScreenState extends State<TodoScreen>
                 }
               }),
             ),
+            SizedBox(height: 80),
           ],
         ),
       ),

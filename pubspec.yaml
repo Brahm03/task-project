@@ -9,9 +9,11 @@ environment:
 dependencies:
   adaptive_theme: ^3.8.0
   cupertino_icons: ^2.0.0
+  cupertino_ui: ^1.1.8
   flutter:
     sdk: flutter
   google_fonts: ^9.0.0
+  lottie: ^3.8.2
   material_ui: ^1.1.0
   toastification: ^3.2.2
 
@@ -22,3 +24,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/icons/
+    - assets/images/
+    - assets/lotties/
