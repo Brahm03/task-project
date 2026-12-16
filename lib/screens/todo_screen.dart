@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mock_project/consts/colors/app_colors.dart';
 import 'package:mock_project/mock/mock_data.dart';
+import 'package:mock_project/widgets/custom_action_button.dart';
+import 'package:mock_project/widgets/custom_app_bar.dart';
 import 'package:mock_project/widgets/vazifa_widget.dart';
 import 'package:toastification/toastification.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -62,151 +64,23 @@ class _TodoScreenState extends State<TodoScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          IconButton.filled(
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (context) => AlertDialog(
-                  surfaceTintColor: Colors.orange,
-                  shape: RoundedRectangleBorder(
-                    side: BorderSide(color: Colors.black),
-                    borderRadius: BorderRadiusGeometry.circular(10),
-                  ),
-                  title: Text(
-                    'New task',
-                    style: GoogleFonts.montserrat(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  content: SizedBox(
-                    width: 400,
-                    child: Column(
-                      spacing: 20,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        TextField(
-                          controller: taskNameController,
-                          decoration: InputDecoration(
-                            prefixIcon: Icon(Icons.task),
-                            hintText: 'working...',
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 15,
-                              vertical: -10,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                          ),
-                        ),
-                        TextField(
-                          controller: mazmuniController,
-                          decoration: InputDecoration(
-                            prefixIcon: Icon(Icons.task),
-                            hintText: 'jobs to do...',
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 15,
-                              vertical: -10,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  actions: [
-                    FilledButton(
-                      onPressed: () {
-                        qoshish(
-                          taskNameController.text,
-                          mazmuniController.text,
-                        );
-
-                        Navigator.pop(context);
-                        tabController.animateTo(0);
-                        tabController.animateTo(1);
-                        setState(() {});
-                      },
-                      style: FilledButton.styleFrom(fixedSize: Size(200, 30)),
-                      child: Text(
-                        'Save',
-                        style: GoogleFonts.montserrat(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-            icon: Icon(Icons.add),
-          ),
-          FilledButton(
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (context) => CupertinoAlertDialog(
-                  title: Text('Confirm to remove all done todos'),
-                  content: Text('👨🏻‍💻'),
-                  actions: [
-                    CupertinoActionSheetAction(
-                      onPressed: () {
-                        clearDones();
-                        Navigator.pop(context);
-                      },
-                      child: Text('Yes'),
-                    ),
-                    CupertinoActionSheetAction(
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      child: Text('No'),
-                    ),
-                  ],
-                ),
-              );
-            },
-            child: Text('Clear all done todos'),
-          ),
-        ],
+      floatingActionButton: CustomActionButton(
+        qoshish: () {
+          qoshish(taskNameController.text, mazmuniController.text);
+          Navigator.pop(context);
+          tabController.animateTo(0);
+          tabController.animateTo(1);
+          setState(() {});
+        },
+        ochirishHammasni: () {
+          clearDones();
+          Navigator.pop(context);
+        },
+        taskNameController: taskNameController,
+        mazmuniController: mazmuniController,
+        tabController: tabController,
       ),
-      appBar: AppBar(
-        scrolledUnderElevation: 0,
-        actions: [
-          CupertinoSwitch(
-            thumbIcon: WidgetStatePropertyAll(
-              Icon(
-                AdaptiveTheme.of(context).brightness == Brightness.dark
-                    ? Icons.sunny
-                    : Icons.dark_mode,
-              ),
-            ),
-            activeTrackColor: AppColors.primary,
-            value: AdaptiveTheme.of(context).brightness == Brightness.dark,
-            onChanged: (value) {
-              if (value == false) {
-                AdaptiveTheme.of(context).setLight();
-              } else {
-                AdaptiveTheme.of(context).setDark();
-              }
-              setState(() {});
-            },
-          ),
-        ],
-        title: Text(
-          'Todo',
-          style: GoogleFonts.gabarito(
-            fontSize: 26,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
+      appBar: CustomAppBar(),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -263,6 +137,21 @@ class _TodoScreenState extends State<TodoScreen>
                     ),
                     key: ValueKey(index),
                     child: VazifaWidget(
+                      tahrirlash: (nomi, mazmuni) {
+                        for (var i = 0; i < vazifalar.length; i++) {
+                          if (index == i) {
+                            vazifalar[i] = Vazifa(
+                              nomi: nomi,
+                              haqida: mazmuni,
+                            );
+                            Navigator.pop(context);
+                            setState(() {});
+
+                            break;
+                          }
+                        }
+                      },
+                      index: index,
                       onChanged: (value) {},
                       haqida: vazifalar[index].haqida,
                       nomi: vazifalar[index].nomi,
@@ -272,6 +161,20 @@ class _TodoScreenState extends State<TodoScreen>
                 } else if (hozirgiIndex == 1 &&
                     vazifalar[index].tugadi == false) {
                   return VazifaWidget(
+                    tahrirlash: (nomi, mazmuni) {
+                      for (var i = 0; i < vazifalar.length; i++) {
+                        if (index == i) {
+                          vazifalar[i] = Vazifa(
+                            nomi: nomi,
+                            haqida: mazmuni,
+                          );
+                          Navigator.pop(context);
+                          setState(() {});
+                          break;
+                        }
+                      }
+                    },
+                    index: index,
                     onChanged: (value) {
                       tugatish(index);
                       toastification.show(
